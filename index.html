@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Aligning the Inverse: Learned Motion Compensation for Gradient-Illumination Appearance Capture</title>
+<meta name="description" content="Aligning the Inverse recovers a uniformly lit image, albedo, normals, metallic and roughness from a pair of complementary gradient-illumination captures of a moving subject, in a single feed-forward pass. VISAPP 2027." />
+<meta name="theme-color" content="#0e1113" />
+
+<!-- Social preview -->
+<meta property="og:title" content="Aligning the Inverse: Learned Motion Compensation for Gradient-Illumination Appearance Capture (VISAPP 2027)" />
+<meta property="og:description" content="Motion-compensated gradient photometric stereo in one feed-forward pass: uniform lighting, albedo, normals, metallic and roughness from a complementary gradient pair." />
+<meta property="og:image" content="https://stefanmschulz.github.io/Aligning-Inverse_webpage/assets/images/og-preview.jpg" />
+<meta property="og:url" content="https://stefanmschulz.github.io/Aligning-Inverse_webpage/" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='34' fill='white'%3E%E2%88%87%3C/text%3E%3C/svg%3E" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+
+<!-- Apply a saved theme before first paint -->
+<script>
+  try {
+    var t = localStorage.getItem('theme');
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+</head>
+<body>
+
+<!-- Icons -->
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+  <symbol id="i-arxiv" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M20 4 4 20"/></symbol>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="#top" class="brand">Aligning the Inverse</a>
+    <a class="home-link" href="https://stefanmschulz.github.io" title="Stefan Schulz · homepage">
+      <svg class="icon"><use href="#i-arrow-left"/></svg><span>Homepage</span>
+    </a>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+      <svg class="icon icon-moon"><use href="#i-moon"/></svg>
+      <svg class="icon icon-sun"><use href="#i-sun"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <section id="top" class="hero">
+    <div class="container hero-inner">
+
+      <p class="venue-badge">
+        <span class="venue-badge-main"><span class="status-dot" aria-hidden="true"></span>VISAPP 2027</span>
+        <span class="venue-badge-full">International Conference on Computer Vision Theory and Applications</span>
+      </p>
+
+      <h1 class="title">Aligning the Inverse</h1>
+      <p class="subtitle">Learned Motion Compensation for <span class="nowrap">Gradient-Illumination</span> Appearance Capture</p>
+
+      <p class="authors">
+        <span class="author"><a href="https://cg.cs.uni-bonn.de/people/fernando-edelstein" target="_blank" rel="noopener">Fernando Edelstein</a><sup>1,*</sup></span>
+        <span class="author"><a href="https://stefanmschulz.github.io" target="_blank" rel="noopener">Stefan Schulz</a><sup>1,*</sup></span>
+        <span class="author"><a href="https://cg.cs.uni-bonn.de/people/matthias-b-hullin" target="_blank" rel="noopener">Matthias B. Hullin</a><sup>1</sup></span>
+        <span class="author"><a href="https://cg.cs.uni-bonn.de/people/reinhard-klein" target="_blank" rel="noopener">Reinhard Klein</a><sup>1</sup></span>
+      </p>
+      <p class="affiliations">
+        <svg class="icon"><use href="#i-pin"/></svg>
+        <span><sup>1</sup>University of Bonn, Germany</span>
+      </p>
+      <p class="equal-note"><sup>*</sup>Equal contribution</p>
+
+      <div class="link-buttons">
+        <a class="btn btn-primary" href="https://stefanmschulz.github.io/Aligning-Inverse_webpage/" target="_blank" rel="noopener">
+          <svg class="icon"><use href="#i-file"/></svg>Paper - Soon!
+        </a>
+        <a class="btn" href="https://stefanmschulz.github.io/Aligning-Inverse_webpage/" target="_blank" rel="noopener">
+          <svg class="icon"><use href="#i-arxiv"/></svg>arXiv - Soon!
+        </a>
+        <a class="btn" href="https://github.com/StefanMSchulz" target="_blank" rel="noopener">
+          <svg class="icon"><use href="#i-github"/></svg>Code - Soon!
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABSTRACT ============ -->
+  <section id="abstract" class="section">
+    <div class="container">
+      <h2 class="section-label">Abstract</h2>
+
+      <ul class="stats" aria-label="Key results">
+        <li><strong>8.01°</strong><span>mean normal error,<br>vs. 20.68° for the best baseline</span></li>
+        <li><strong>−48%</strong><span>optical-flow error vs. the best<br>generic estimator (1.16&nbsp;px EPE)</span></li>
+        <li><strong>0.29&nbsp;s</strong><span>per image on an A100,<br>about 10× faster than Marigold</span></li>
+        <li><strong>65.7&nbsp;M</strong><span>parameters, 19–39× fewer<br>than the diffusion baselines</span></li>
+      </ul>
+
+      <div class="prose prose-justify">
+        <p>
+          Gradient illumination is a standard tool for recovering surface reflectance and geometry, but it relies
+          on combining complementary gradient and inverse-gradient captures into a uniform-illumination image, a
+          step that assumes the captures are perfectly aligned and degrades under subject motion. While classical
+          pipelines compensate for this with per-capture optical-flow alignment, generic flow estimators are
+          easily fooled by active illumination shifts. We instead cast the problem as motion-aware inverse
+          relighting and solve it in a single learned, feed-forward pass.
+        </p>
+        <p>
+          Since our architecture is tailored for space-encoded complementary colour gradient illumination, our
+          network leverages the linearity of light transport to enforce a tight physical constraint that jointly
+          optimises dense alignment and intrinsic material decoding, i.e. estimate physically based material
+          maps. Compared to standard multi-stage optical flow baselines, our end-to-end approach is significantly
+          faster, more reliable for subsequent tasks, and suppresses shading-induced motion artefacts,
+          successfully extending gradient photometric stereo to dynamic scenes for robust asset creation.
+        </p>
+      </div>
+
+      <figure class="figure">
+        <div class="figure-tile">
+          <img src="assets/figures/teaser.webp" width="1882" height="622" loading="lazy"
+               alt="A person from the HumanOLAT dataset under positive and negative colour-gradient illumination (input), and the recovered uniform lighting, albedo, roughness and normal maps (outputs).">
+        </div>
+        <figcaption>
+          From a positive and a negative gradient-illumination capture (input), our network recovers uniform
+          illumination, albedo, roughness and normals (outputs). Real-world capture from the HumanOLAT dataset.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ METHOD ============ -->
+  <section id="method" class="section">
+    <div class="container">
+      <h2 class="section-label">How it works</h2>
+      <div class="prose">
+        <p class="lead">
+          A gradient image and its complement must add up to a uniformly lit image. When the subject moves
+          between the two captures they no longer do, and the mismatch is a <em>direct cue of the motion</em>.
+        </p>
+      </div>
+
+      <figure class="figure">
+        <div class="figure-tile">
+          <img src="assets/figures/overview.webp" width="1204" height="387" loading="lazy"
+               alt="Model overview: two captures under opposing illumination pass through shared EUPE encoders and edge-detection encoders at three pyramid scales, into a multi-scale flow estimation module, then per-scale warping with a residual, producing the uniform image, diffuse albedo, normals, metallic and roughness.">
+        </div>
+        <figcaption>
+          Both captures pass through a shared EUPE feature encoder and an edge encoder. A multi-scale flow module
+          aligns them, a refinement head produces the uniformly lit image, and output heads predict albedo,
+          normals, metallic and roughness.
+        </figcaption>
+      </figure>
+
+      <div class="cards">
+        <article class="card">
+          <h3><span class="swatch swatch-red" aria-hidden="true"></span>Edge-aware optical flow</h3>
+          <p>
+            Encoder features and edge descriptors at 1/32, 1/16 and 1/8 resolution feed local cost volumes.
+            Starting at the coarsest scale, each level warps the target and only estimates the remaining
+            displacement, giving a full-resolution flow that is robust to the changing illumination.
+          </p>
+        </article>
+        <article class="card">
+          <h3><span class="swatch swatch-orange" aria-hidden="true"></span>Lighting normalisation</h3>
+          <p>
+            The target capture is warped onto the anchor. A small residual head fuses the anchor, the aligned
+            target and their difference, so it only learns the lighting correction while the anchor provides the
+            structure of the uniformly lit image.
+          </p>
+        </article>
+        <article class="card">
+          <h3><span class="swatch swatch-green" aria-hidden="true"></span>Material estimation</h3>
+          <p>
+            A shared U-Net reads the uniform estimate, the aligned pair and their sum and difference, and four
+            heads predict diffuse albedo, GGX metallic and roughness, and surface normals. The difference image
+            feeds the normals decoder as a photometric constraint.
+          </p>
+        </article>
+      </div>
+
+      <figure class="figure">
+        <div class="figure-tile">
+          <img src="assets/figures/flow.webp" width="1330" height="511" loading="lazy"
+               alt="Coarse-to-fine flow: at scales 1/32, 1/16 and 1/8, anchor and warped target descriptors form a cost volume with radius 4; flow heads predict the flow and its residuals, upsampled by two between levels.">
+        </div>
+        <figcaption>
+          At each scale the target descriptors are pre-aligned with the upsampled flow of the coarser level, so
+          the 1/16 and 1/8 levels only estimate the residual displacement.
+        </figcaption>
+      </figure>
+
+      <p class="note">
+        Training uses a physically based synthetic dataset rendered with Mitsuba 3 on a simulated LED light
+        stage with 288 LEDs, which gives pixel-perfect ground truth for motion, geometry and materials. The
+        network is trained in four phases, ending with a differentiable rendering loss that ties all predicted
+        maps back to the uniformly lit image.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ QUALITATIVE ============ -->
+  <section id="comparison" class="section">
+    <div class="container">
+      <h2 class="section-label">Qualitative comparison</h2>
+      <figure class="figure figure-narrow" style="margin-top: 0; max-width: 46rem">
+        <div class="figure-tile">
+          <img src="assets/figures/comparison.webp" width="1534" height="1898" loading="lazy"
+               alt="Grid comparing diffuse, normals, metallic, roughness and uniform maps of a cash register for IDArb, IntrinsicAnything, Marigold, RGB-X, ours and ground truth, below the two gradient-illumination inputs.">
+        </div>
+        <figcaption>
+          Intrinsic decomposition and material estimation on our synthetic dataset. The top row shows the
+          gradient-illumination input pair; empty cells are outputs a model does not provide.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS TABLES ============ -->
+  <section id="results" class="section">
+    <div class="container">
+      <h2 class="section-label">Quantitative results</h2>
+
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2">Method</th>
+              <th scope="colgroup" colspan="4" class="th-group">Albedo / diffuse</th>
+              <th scope="colgroup" colspan="2" class="th-group">Material MAE ↓</th>
+              <th scope="colgroup" colspan="3" class="th-group">Normals</th>
+            </tr>
+            <tr>
+              <th scope="col">PSNR ↑</th><th scope="col">SSIM ↑</th><th scope="col">LPIPS ↓</th><th scope="col">MAE ↓</th>
+              <th scope="col">Metallic</th><th scope="col">Roughness</th>
+              <th scope="col">Mean ↓</th><th scope="col">Median ↓</th><th scope="col">&lt;&nbsp;11.25° ↑</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>IntrinsicAnything</td><td>12.49</td><td>0.552</td><td>0.256</td><td>0.2415</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+            <tr><td>IDArb</td><td>16.12</td><td>0.665</td><td>0.150</td><td>0.1502</td><td>0.2644</td><td>0.2179</td><td>32.54°</td><td>25.97°</td><td>21.8%</td></tr>
+            <tr><td>Marigold</td><td>9.07</td><td>0.528</td><td>0.297</td><td>0.3440</td><td>0.2742</td><td>0.3600</td><td>20.68°</td><td>14.26°</td><td>36.4%</td></tr>
+            <tr><td>RGB-X</td><td>11.43</td><td>0.563</td><td>0.215</td><td>0.2742</td><td>0.4966</td><td>0.1681</td><td>49.58°</td><td>28.58°</td><td>17.8%</td></tr>
+            <tr class="highlight-row"><td>Ours</td><td>27.27</td><td>0.835</td><td>0.097</td><td>0.0447</td><td>0.0683</td><td>0.0460</td><td>8.01°</td><td>5.70°</td><td>80.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        Test split of our synthetic lighting dataset (144 images); normals are evaluated in camera space. The
+        baselines receive the uniformly lit image rendered by Mitsuba, whereas ours uses the uniform image it
+        reconstructs itself from the gradient pair. – marks maps a method does not produce.
+      </p>
+
+      <h3 class="sub-label">Optical-flow accuracy</h3>
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2">Method</th>
+              <th scope="colgroup" colspan="4" class="th-group">Clean (RGB)</th>
+              <th scope="colgroup" colspan="4" class="th-group">Camera-augmented (RGB-Aug)</th>
+            </tr>
+            <tr>
+              <th scope="col">EPE ↓</th><th scope="col">Med. EPE ↓</th><th scope="col">&gt;&nbsp;3&nbsp;px ↓</th><th scope="col">Warp PSNR ↑</th>
+              <th scope="col">EPE ↓</th><th scope="col">Med. EPE ↓</th><th scope="col">&gt;&nbsp;3&nbsp;px ↓</th><th scope="col">Warp PSNR ↑</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Zero flow</td><td>13.542</td><td>9.327</td><td>88.97%</td><td>17.91</td><td>13.542</td><td>9.327</td><td>88.97%</td><td>17.64</td></tr>
+            <tr><td>DIS (raw)</td><td>5.810</td><td>3.111</td><td>34.63%</td><td>29.82</td><td>6.576</td><td>3.999</td><td>41.73%</td><td>26.36</td></tr>
+            <tr><td>DIS (LCN)</td><td>2.568</td><td>1.005</td><td>20.00%</td><td>31.34</td><td>2.968</td><td>1.162</td><td>26.44%</td><td>27.43</td></tr>
+            <tr><td>RAFT (raw)</td><td>5.055</td><td>0.889</td><td>18.45%</td><td>29.77</td><td>2.943</td><td>0.744</td><td>18.99%</td><td>27.39</td></tr>
+            <tr><td>RAFT (LCN)</td><td>2.200</td><td>1.139</td><td>19.15%</td><td>29.64</td><td>4.078</td><td>0.980</td><td>26.49%</td><td>26.57</td></tr>
+            <tr class="highlight-row"><td>Ours</td><td>1.156</td><td>0.423</td><td>10.54%</td><td>30.23</td><td>1.387</td><td>0.513</td><td>13.40%</td><td>27.07</td></tr>
+            <tr class="group-row"><th colspan="9" scope="rowgroup">References</th></tr>
+            <tr><td>GT uniform image</td><td>2.664</td><td>0.746</td><td>13.55%</td><td>30.92</td><td>2.664</td><td>0.746</td><td>13.55%</td><td>27.62</td></tr>
+            <tr><td>Ground-truth flow</td><td>0.000</td><td>0.000</td><td>0.00%</td><td>32.46</td><td>0.000</td><td>0.000</td><td>0.00%</td><td>28.18</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        2,088 frame pairs from nine synthetic scenes, end-point error in pixels. The camera-augmented set adds
+        exposure shifts, white-balance changes, noise and motion blur.
+      </p>
+
+      <h3 class="sub-label">Efficiency</h3>
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2">Method</th>
+              <th scope="col" rowspan="2">Params (M) ↓</th>
+              <th scope="col" rowspan="2">Weights (MiB) ↓</th>
+              <th scope="colgroup" colspan="3" class="th-group">HumanOLAT (2,560 images)</th>
+              <th scope="colgroup" colspan="3" class="th-group">Lighting dataset (144 images)</th>
+            </tr>
+            <tr>
+              <th scope="col">s / image ↓</th><th scope="col">Total (min) ↓</th><th scope="col">Peak (MiB) ↓</th>
+              <th scope="col">s / image ↓</th><th scope="col">Total (min) ↓</th><th scope="col">Peak (MiB) ↓</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>IntrinsicAnything</td><td>1285.7</td><td>4922</td><td>3.457</td><td>147.5</td><td>5258</td><td>4.077</td><td>9.8</td><td>5256</td></tr>
+            <tr><td>IDArb</td><td>1339.6</td><td>5141</td><td>3.923</td><td>167.4</td><td>9779</td><td>3.557</td><td>8.5</td><td>9780</td></tr>
+            <tr><td>Marigold</td><td>2580.0</td><td>9888</td><td>3.008</td><td>128.3</td><td>16680</td><td>2.886</td><td>6.9</td><td>16680</td></tr>
+            <tr><td>RGB-X</td><td>1290.0</td><td>2479</td><td>6.799</td><td>290.1</td><td>3103</td><td>6.809</td><td>16.3</td><td>3103</td></tr>
+            <tr class="highlight-row"><td>Ours</td><td>65.7</td><td>255</td><td>0.876</td><td>37.4</td><td>5678</td><td>0.290</td><td>0.7</td><td>2540</td></tr>
+            <tr class="highlight-row"><td>Ours (OLAT)</td><td>65.7</td><td>255</td><td>1.404</td><td>59.9</td><td>5678</td><td>0.291</td><td>0.7</td><td>2540</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        Full end-to-end pipeline per image at batch size 1 on an NVIDIA A100-SXM4-80GB. Ours (OLAT) is our model
+        fine-tuned on an additional synthetic OLAT dataset.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ BIBTEX ============ -->
+  <section id="bibtex" class="section">
+    <div class="container">
+      <h2 class="section-label">BibTeX</h2>
+      <div class="bibtex-wrap">
+        <button class="copy-btn" type="button" data-copy-target="bibtex-block">
+          <svg class="icon"><use href="#i-copy"/></svg><span>Copy</span>
+        </button>
+        <pre class="bibtex" id="bibtex-block">@inproceedings{edelstein2027aligning,
+  title     = {{Aligning the Inverse: Learned Motion Compensation for Gradient-Illumination Appearance Capture}},
+  author    = {Edelstein, Fernando and Schulz, Stefan and Hullin, Matthias B. and Klein, Reinhard},
+  booktitle = {International Conference on Computer Vision Theory and Applications (VISAPP) 2027},
+  year      = {2027}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>&copy; 2026 Stefan Schulz</span>
+    <a href="https://stefanmschulz.github.io">stefanmschulz.github.io</a>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
